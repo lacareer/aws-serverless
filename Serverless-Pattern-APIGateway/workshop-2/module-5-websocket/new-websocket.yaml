@@ -1,0 +1,35 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  The new AWS::Serverless::WebSocketApi resource type collapses all of that into this:
+  Compare that to the CloudFormation version. Twelve resources become one. Ninety lines become twelve. The routes, integrations, Lambda permissions, deployment, stage, and resource ordering are all handled by SAM's transform.
+  You define the routes. SAM generates the rest.
+  What SAM handles automatically
+  For each route you declare, SAM creates:
+  The AWS::ApiGatewayV2::Route resource
+  The AWS::ApiGatewayV2::Integration wiring the route to your Lambda function
+  The AWS::Lambda::Permission granting API Gateway invoke access
+  If you add a Lambda authorizer, the authorizer permission too
+  SAM also creates the deployment and stage resources, with the correct dependency ordering. No DependsOn blocks to manage.
+  Full feature parity
+  This isn't a simplified subset. The new resource type supports everything API Gateway V2 WebSocket offers:
+  - Auth: IAM authorization and Lambda authorizers, per-route or API-wide
+  - Custom: domains Map your WebSocket API to your own domain
+  - Route: settings Configure throttling and logging per route via RouteSetting 
+  - Models: Attach request/response models for validation
+  - Stage: variables Pass configuration to your integration through stage variables
+  - Globals: Share configuration across multiple WebSocket APIs using the SAM Globals section
+
+Resources:
+  MyWebSocketApi:
+    Type: AWS::Serverless::WebSocketApi
+    Properties:
+      RouteSelectionExpression: $request.body.action
+      StageName: prod
+      Routes:
+        $connect:
+          FunctionArn: !GetAtt ConnectFunction.Arn
+        $disconnect:
+          FunctionArn: !GetAtt DisconnectFunction.Arn
+        sendMessage:
+          FunctionArn: !GetAtt SendMessageFunction.Arn
+
