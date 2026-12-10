@@ -1,3 +1,7 @@
+# See the new implemetation and new resource for websockek that simplies the code using the link: https://aws.amazon.com/about-aws/whats-new/2026/05/aws-sam-websocket-apis-api-gateway/
+
+# Same code is found in: https://builder.aws.com/content/3DJbvXToBzrGeyakcMDIzv4kLKz/modern-container-builds-and-websocket-apis-come-to-aws-sam
+
 <!-- Welcome to WorkShop 2 -->
 
 ** Workshop was completed using us-east-1 region **
