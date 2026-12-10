@@ -2,6 +2,8 @@
 
 # Same code is found in: https://builder.aws.com/content/3DJbvXToBzrGeyakcMDIzv4kLKz/modern-container-builds-and-websocket-apis-come-to-aws-sam
 
+# Compare old way of websocket is in old-websocket.yaml and the new way is in new-websocket.yaml files in this directory
+
 <!-- Welcome to WorkShop 2 -->
 
 ** Workshop was completed using us-east-1 region **

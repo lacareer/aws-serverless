@@ -1,3 +1,11 @@
+# see new jwt authorization docs here: https://aws.amazon.com/blogs/compute/securing-rest-apis-with-jwt-authorizers-in-amazon-api-gateway/
+
+# see jwt-sam and jwt-cfn folder for sample code
+
+# Note that the sample code above was not deployed or test and may contain errors you may have to fix
+
+# cognito code was deplyed and tested and working as expected
+
 <!-- Authentication and Authorization -->
 ***https://spec.openapis.org/oas/v3.1.0#openapi-specification***
 At this point, our API is publicly exposed and you need to protect it by implementing an authentication mechanism. API Gateway supports IAM auth, Cognito User Pools, and custom authorizers written as Lambda function. In this lab, you will leverage Amazon Cognito  to have only registered users use your module-2-my-first-api API.

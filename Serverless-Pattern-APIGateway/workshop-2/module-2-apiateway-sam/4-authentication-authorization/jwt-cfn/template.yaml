@@ -1,0 +1,95 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  CloudFormation template for JWT authorizer with API Gateway
+
+Parameters:
+  IdpIssuer:
+    Type: String
+    Description: Issuer URL exactly as it appears in the token's iss claim
+  IdpAudience:
+    Type: String
+    Description: Audience exactly as it appears in the token's aud claim
+
+Resources:
+  OrdersApi:
+    Type: AWS::ApiGateway::RestApi
+    Properties:
+      Name: orders
+
+  OrdersResource:
+    Type: AWS::ApiGateway::Resource
+    Properties:
+      RestApiId: !Ref OrdersApi
+      ParentId: !GetAtt OrdersApi.RootResourceId
+      PathPart: orders
+
+  OrdersAuthorizer:
+    Type: AWS::ApiGateway::Authorizer
+    Properties:
+      RestApiId: !Ref OrdersApi
+      Name: orders-jwt
+      Type: JWT
+      IdentitySource: method.request.header.Authorization
+      JwtConfiguration:
+        DefaultAlgorithms: [RS256]
+        Issuers: # you can have multiple issuers for the JWT authorizer
+          - Issuer: !Ref IdpIssuer
+            Audiences: [!Ref IdpAudience]
+
+  GetOrders:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref OrdersApi
+      ResourceId: !Ref OrdersResource
+      HttpMethod: GET
+      AuthorizationType: JWT
+      AuthorizerId: !GetAtt OrdersAuthorizer.AuthorizerId
+      AuthorizationScopes: [orders:read]
+      Integration:
+        Type: MOCK
+        RequestTemplates:
+          application/json: '{"statusCode": 200}'
+        IntegrationResponses:
+          - StatusCode: '200'
+            ResponseTemplates:
+              application/json: '{"issuer":"$context.authorizer.claims.iss","subject":"$context.authorizer.claims.sub"}'
+      MethodResponses:
+        - StatusCode: '200'
+
+  PostOrders:
+    Type: AWS::ApiGateway::Method
+    Properties:
+      RestApiId: !Ref OrdersApi
+      ResourceId: !Ref OrdersResource
+      HttpMethod: POST
+      AuthorizationType: JWT
+      AuthorizerId: !GetAtt OrdersAuthorizer.AuthorizerId
+      AuthorizationScopes: [orders:write]
+      Integration:
+        Type: MOCK
+        RequestTemplates:
+          application/json: '{"statusCode": 200}'
+        IntegrationResponses:
+          - StatusCode: '200'
+            ResponseTemplates:
+              application/json: '{"issuer":"$context.authorizer.claims.iss","subject":"$context.authorizer.claims.sub"}'
+      MethodResponses:
+        - StatusCode: '200'
+
+  OrdersDeployment:
+    Type: AWS::ApiGateway::Deployment
+    DependsOn: [GetOrders, PostOrders]
+    Properties:
+      RestApiId: !Ref OrdersApi
+
+  OrdersStage:
+    Type: AWS::ApiGateway::Stage
+    Properties:
+      RestApiId: !Ref OrdersApi
+      DeploymentId: !Ref OrdersDeployment
+      StageName: test
+
+Outputs:
+  OrdersUrl:
+    Description: Invoke URL for the orders endpoint
+    Value: !Sub https://${OrdersApi}.execute-api.${AWS::Region}.amazonaws.com/${OrdersStage}/orders
